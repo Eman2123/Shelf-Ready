@@ -197,16 +197,3 @@ MIT. See `LICENSE`.
 ## Run the flow on the PayPal sandbox
 
 See [docs/SANDBOX.md](docs/SANDBOX.md): get sandbox credentials, then `make sandbox SCENARIO=allow` (also `approval`, `reject`, `deny`).
-
-## Deploy
-
-Backend (Render, from `render.yaml`) and frontend (Vercel) are separate.
-
-No credit card for Render? Use a free Hugging Face Space instead: see `deploy/huggingface/` (a Dockerfile and README that build the backend from this repo). Set the secrets in the Space settings, and the backend URL is `https://<user>-<space>.hf.space`.
-
-1. **Database:** create a free Postgres (Neon, Supabase or Render Postgres) and copy its connection string.
-2. **Backend:** Render, New, Blueprint, pick this repo. Fill the prompted variables: `DATABASE_URL`, `APP_URL` (your Vercel URL), `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`. `ADMIN_TOKEN` is generated for you. The container runs `alembic upgrade head` on start, then serves on `$PORT`.
-3. **Webhook:** in the PayPal sandbox app, add a webhook to `https://<backend>/api/webhooks/paypal` for `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.AUTHORIZATION.VOIDED`, `PAYMENT.CAPTURE.REFUNDED`. Put its id in `PAYPAL_WEBHOOK_ID`.
-4. **Frontend:** Vercel, Add New Project, import this repo, set **Root Directory** to `frontend`, and set `NEXT_PUBLIC_API_BASE_URL` to the backend URL.
-5. **Keep alive:** set the repository variables `FRONTEND_URL` and `BACKEND_URL` so `.github/workflows/keepalive.yml` pings both every 12 hours.
-6. **Expire stale approvals:** `POST /api/approvals/expire` (admin token) voids approvals past their 24 h deadline. Call it from a scheduler if you want automatic timeouts.
