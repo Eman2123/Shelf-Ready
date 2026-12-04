@@ -127,3 +127,25 @@ def test_key_limits_per_order_and_agent_budget():
 
     key_category = evaluate_policy(RULES, draft(item(1000, category="kitchen")), key_limits=limits)
     assert key_category.reason is ReasonCode.CATEGORY_NOT_ALLOWED
+
+def test_daily_cap_boundary_is_inclusive_and_does_not_overdeny():
+    result = evaluate_policy(RULES, draft(item(5000), spent=25000))
+    assert result.decision is PolicyDecision.ALLOW
+    assert result.reason is ReasonCode.AUTO_APPROVED
+
+
+def test_hard_limit_boundary_requires_approval_but_is_not_denied():
+    result = evaluate_policy(RULES, draft(item(20000)))
+    assert result.decision is PolicyDecision.NEEDS_APPROVAL
+    assert result.reason is ReasonCode.OVER_AUTO_APPROVE_LIMIT
+
+
+def test_agent_per_order_limit_boundary_is_allowed():
+    limits = KeyLimits(
+        per_order_max_cents=3000,
+        per_day_budget_cents=5000,
+        requests_per_minute=60,
+        allowed_categories=["apparel"],
+    )
+    result = evaluate_policy(RULES, draft(item(3000)), key_limits=limits)
+    assert result.decision is PolicyDecision.ALLOW
