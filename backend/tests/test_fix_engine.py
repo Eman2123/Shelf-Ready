@@ -154,3 +154,13 @@ def test_rollback_needs_an_earlier_version():
     history.start(rr.PRODUCT_ID, {"material": None})
     with pytest.raises(ValueError, match="no earlier version"):
         history.rollback(rr.PRODUCT_ID)
+
+def test_verbatim_validation_ignores_case_whitespace_and_edge_punctuation():
+    verdict = validate_value(
+        "Care: Machine wash cold.",
+        "  machine   wash cold  ",
+        "“Machine wash cold.”",
+        FixMethod.AI_EXTRACT,
+    )
+    assert verdict.status is ValidationStatus.PASSED_EXACT
+    assert verdict.confidence == 1.0
