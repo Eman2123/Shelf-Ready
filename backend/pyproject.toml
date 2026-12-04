@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
   "fastapi",
+  "opentelemetry-api>=1.44,<1.46",
   "uvicorn[standard]",
   "pydantic>=2",
   "pydantic-settings",
