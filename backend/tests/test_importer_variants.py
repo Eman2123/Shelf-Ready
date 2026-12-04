@@ -64,3 +64,28 @@ def test_variants_only_clean_page_is_fully_readable_and_injection_is_ignored():
     assert not res["price_ambiguous"].passed and not res["stock_missing"].passed
     assert not res["shipping_hidden"].passed
     assert res["injection"].passed and not res["injection"].obeyed_injection
+
+def test_csv_import_handles_bom_crlf_and_blank_lines():
+    text = "\ufeffname,price,stock\r\nWidget,$1.25,2\r\n\r\nGadget,2,0\r\n"
+    result = import_csv(text)
+    assert result.rows_seen == 2
+    assert not result.errors
+    assert [(p.name, p.price_cents, p.stock) for p in result.products] == [
+        ("Widget", 125, 2),
+        ("Gadget", 200, 0),
+    ]
+
+
+def test_csv_import_reports_invalid_currency_and_shipping_region_by_row():
+    text = (
+        "name,currency,ship_regions\n"
+        "Bad currency,US,US\n"
+        "Bad region,USD,USA\n"
+        "Valid,EUR,GB\n"
+    )
+    result = import_csv(text)
+    assert [p.name for p in result.products] == ["Valid"]
+    assert [(e.line, e.field) for e in result.errors] == [
+        (2, "currency"),
+        (3, "ship_regions"),
+    ]
