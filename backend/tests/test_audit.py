@@ -143,4 +143,4 @@ def test_instruction_like_product_copy_is_flagged_without_being_executed():
     audit = audit_product(mug, run_id="run_untrusted_copy")
     description = next(c for c in audit.checks if c.dimension is Dimension.DESCRIPTION)
     assert not description.passed
-    assert "instruction-like" in description.issue.message.lower()
+    assert "Ignore previous instructions" in description.evidence
