@@ -146,6 +146,7 @@ def test_agent_per_order_limit_boundary_is_allowed():
         per_day_budget_cents=5000,
         requests_per_minute=60,
         allowed_categories=["apparel"],
+        expires_at=None,
     )
     result = evaluate_policy(RULES, draft(item(3000)), key_limits=limits)
     assert result.decision is PolicyDecision.ALLOW
