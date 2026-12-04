@@ -66,3 +66,11 @@ def test_duplicate_event_id_is_detected():
     events.append(events[0])
     result = verify_chain(events)
     assert not result.ok and "duplicate" in result.reason
+
+def test_output_hash_mismatch_is_detected_even_when_event_links_are_untouched():
+    ledger, outputs = _ledger()
+    outputs["order_1"] = {"status": "APPROVED"}
+    result = ledger.verify(outputs)
+    assert not result.ok
+    assert result.broken_at == "order_1"
+    assert "output" in result.reason.lower()
